@@ -4,7 +4,7 @@
   "description": "Testing nodejs api server in VPS with automated CICD in github actions",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "24.16.0"
   },
   "scripts": {
     "dev": "tsx watch src/main.ts",
