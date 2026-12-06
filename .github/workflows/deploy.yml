@@ -57,12 +57,14 @@ jobs:
       #     ssh dokku@"$DOKKU_HOST" \
       #       "dokku git:sync --build nodejs-api-test https://github.com/mahabubone/nodejs-api-test-for-vps-autodeploy.git main"
 
+      
       - name: Deploy to Dokku
         env:
           DOKKU_HOST: ${{ secrets.DOKKU_HOST }}
         run: |
           git remote add dokku "dokku@${DOKKU_HOST}:nodejs-api-test"
-          git push dokku HEAD:main
+          git push --force dokku HEAD:main
+
 
       - name: Verify live API
         run: |
