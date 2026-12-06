@@ -50,12 +50,19 @@ jobs:
           mkdir -p ~/.ssh
           ssh-keyscan -H "$DOKKU_HOST" >> ~/.ssh/known_hosts
 
+      # - name: Deploy to Dokku
+      #   env:
+      #     DOKKU_HOST: ${{ secrets.DOKKU_HOST }}
+      #   run: |
+      #     ssh dokku@"$DOKKU_HOST" \
+      #       "dokku git:sync --build nodejs-api-test https://github.com/mahabubone/nodejs-api-test-for-vps-autodeploy.git main"
+
       - name: Deploy to Dokku
         env:
           DOKKU_HOST: ${{ secrets.DOKKU_HOST }}
         run: |
-          ssh dokku@"$DOKKU_HOST" \
-            "dokku git:sync --build nodejs-api-test https://github.com/mahabubone/nodejs-api-test-for-vps-autodeploy.git main"
+          git remote add dokku "dokku@${DOKKU_HOST}:nodejs-api-test"
+          git push dokku HEAD:main
 
       - name: Verify live API
         run: |
