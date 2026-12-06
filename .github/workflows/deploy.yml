@@ -1,0 +1,67 @@
+
+name: CI/CD - Deploy to Dokku
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Test, Build & Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build application
+        run: npm run build
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
+
+      - name: Add VPS to known hosts
+        env:
+          DOKKU_HOST: ${{ secrets.DOKKU_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "$DOKKU_HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy to Dokku
+        env:
+          DOKKU_HOST: ${{ secrets.DOKKU_HOST }}
+        run: |
+          ssh dokku@"$DOKKU_HOST" \
+            "dokku git:sync --build nodejs-api-test https://github.com/mahabubone/nodejs-api-test-for-vps-autodeploy.git main"
+
+      - name: Verify live API
+        run: |
+          curl --fail \
+            --retry 10 \
+            --retry-delay 3 \
+            --retry-connrefused \
+            https://mahabubone-nodejsapitest.eu1.netbird.services/health
+
