@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -58,6 +60,13 @@ jobs:
       #       "dokku git:sync --build nodejs-api-test https://github.com/mahabubone/nodejs-api-test-for-vps-autodeploy.git main"
 
       
+      # - name: Deploy to Dokku
+      #   env:
+      #     DOKKU_HOST: ${{ secrets.DOKKU_HOST }}
+      #   run: |
+      #     git remote add dokku "dokku@${DOKKU_HOST}:nodejs-api-test"
+      #     git push --force dokku HEAD:main
+
       - name: Deploy to Dokku
         env:
           DOKKU_HOST: ${{ secrets.DOKKU_HOST }}
